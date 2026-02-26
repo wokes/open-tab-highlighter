@@ -1,0 +1,32 @@
+{
+  "name": "open-tab-highlighter",
+  "version": "1.0.0",
+  "description": "Firefox extension that highlights links already open in another tab",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc && vite build",
+    "package": "tsc && cross-env PACKAGE_XPI=true vite build",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.16.0",
+    "@types/firefox-webext-browser": "^120.0.4",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.16.0",
+    "globals": "^15.13.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vite": "^6.0.3",
+    "vite-plugin-static-copy": "^2.2.0"
+  },
+  "keywords": [
+    "firefox",
+    "extension",
+    "webextension",
+    "tabs",
+    "highlight"
+  ],
+  "author": "github.com/wokes",
+  "license": "MIT"
+}
