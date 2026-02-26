@@ -5,6 +5,7 @@ const HIGHLIGHT_CLASS = 'highlight-open-link'
 const DEFAULT_SETTINGS: ExtensionSettings = {
   mode: 'all',
   sites: [],
+  stripParams: ['ref'],
 }
 
 // Track extension state
@@ -53,13 +54,13 @@ async function shouldRunOnSite(): Promise<boolean> {
 
 /**
  * Normalize URL for comparison
- * Handles relative URLs by resolving against current page
+ * Strips specified query parameters
  */
-function normalizeUrl(url: string): string {
+function normalizeUrl(url: string, stripParams: string[] = []): string {
   try {
     const parsed = new URL(url, window.location.href)
-    // Remove trailing slash from pathname, keep query params, drop hash
-    return parsed.origin + parsed.pathname.replace(/\/$/, '') + parsed.search
+    for (const param of stripParams) {
+      parsed.searchParams.delete(param)
   } catch {
     return url
   }
@@ -94,7 +95,7 @@ async function highlightOpenLinks(): Promise<void> {
     const response: GetOpenUrlsResponse = await browser.runtime.sendMessage(request)
 
     const openUrls = new Set(response.urls)
-    const currentUrl = normalizeUrl(window.location.href)
+    const currentUrl = normalizeUrl(window.location.href, stripParams)
 
     // Don't highlight links to the current page
     openUrls.delete(currentUrl)
@@ -103,7 +104,7 @@ async function highlightOpenLinks(): Promise<void> {
     const links = document.querySelectorAll<HTMLAnchorElement>('a[href]')
 
     for (const link of links) {
-      const linkUrl = normalizeUrl(link.href)
+      const linkUrl = normalizeUrl(link.href, stripParams)
 
       if (openUrls.has(linkUrl)) {
         link.classList.add(HIGHLIGHT_CLASS)

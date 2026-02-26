@@ -5,6 +5,7 @@ export interface GetOpenUrlsRequest {
 export interface GetOpenUrlsResponse {
   urls: string[]
   currentTabId: number
+  stripParams: string[]
 }
 
 export interface TabsUpdatedMessage {
@@ -25,4 +26,5 @@ export type FilterMode = 'all' | 'whitelist' | 'blacklist'
 export interface ExtensionSettings {
   mode: FilterMode
   sites: string[]
+  stripParams: string[]
 }

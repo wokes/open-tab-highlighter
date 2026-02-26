@@ -34,6 +34,9 @@
       font-family: monospace;
       resize: vertical;
     }
+    textarea#stripParams {
+      height: 80px;
+    }
     .help-text {
       font-size: 12px;
       color: #666;
@@ -74,6 +77,14 @@
     <textarea id="sites" placeholder="example.com&#10;*.github.com&#10;reddit.com"></textarea>
     <p class="help-text">
       Enter domain patterns, one per line. Use * as wildcard (e.g., *.example.com matches all subdomains).
+    </p>
+  </div>
+
+  <div class="option-group">
+    <label for="stripParams">Query Parameters to Strip (one per line)</label>
+    <textarea id="stripParams" placeholder="ref&#10;utm_source&#10;utm_medium&#10;utm_campaign"></textarea>
+    <p class="help-text">
+      These query parameters will be ignored when comparing URLs. Common tracking params: ref, utm_source, utm_medium, utm_campaign, fbclid, gclid.
     </p>
   </div>
 

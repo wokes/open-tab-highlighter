@@ -3,6 +3,7 @@ import type { ExtensionSettings } from './types'
 const DEFAULT_SETTINGS: ExtensionSettings = {
   mode: 'whitelist',
   sites: [],
+  stripParams: ['ref'],
 }
 
 async function loadSettings(): Promise<ExtensionSettings> {
@@ -22,9 +23,11 @@ function updateUI(settings: ExtensionSettings): void {
   const modeSelect = document.getElementById('mode') as HTMLSelectElement
   const sitesTextarea = document.getElementById('sites') as HTMLTextAreaElement
   const sitesGroup = document.getElementById('sites-group') as HTMLDivElement
+  const stripParamsTextarea = document.getElementById('stripParams') as HTMLTextAreaElement
 
   modeSelect.value = settings.mode
   sitesTextarea.value = settings.sites.join('\n')
+  stripParamsTextarea.value = (settings.stripParams ?? ['ref']).join('\n')
 
   // Show/hide sites input based on mode
   sitesGroup.style.display = settings.mode === 'all' ? 'none' : 'block'
@@ -33,8 +36,14 @@ function updateUI(settings: ExtensionSettings): void {
 function getSettingsFromUI(): ExtensionSettings {
   const modeSelect = document.getElementById('mode') as HTMLSelectElement
   const sitesTextarea = document.getElementById('sites') as HTMLTextAreaElement
+  const stripParamsTextarea = document.getElementById('stripParams') as HTMLTextAreaElement
 
   const sites = sitesTextarea.value
+    .split('\n')
+    .map(s => s.trim().toLowerCase())
+    .filter(s => s.length > 0)
+
+  const stripParams = stripParamsTextarea.value
     .split('\n')
     .map(s => s.trim().toLowerCase())
     .filter(s => s.length > 0)
@@ -42,6 +51,7 @@ function getSettingsFromUI(): ExtensionSettings {
   return {
     mode: modeSelect.value as ExtensionSettings['mode'],
     sites,
+    stripParams,
   }
 }
 

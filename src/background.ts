@@ -2,10 +2,12 @@ import type { GetOpenUrlsResponse, BackgroundMessage, ContentMessage, ExtensionS
 
 // Set of normalized URLs currently open in tabs
 let openUrls = new Set<string>()
+let currentStripParams: string[] = ['ref']
 
 const DEFAULT_SETTINGS: ExtensionSettings = {
   mode: 'all',
   sites: [],
+  stripParams: ['ref'],
 }
 
 /**
@@ -69,13 +71,16 @@ async function notifySettingsChanged(): Promise<void> {
 
 /**
  * Normalize URL for comparison
- * Removes trailing slash, fragment, and standardizes format
+ * Strips specified tracking parameters
  */
-function normalizeUrl(url: string): string {
+function normalizeUrl(url: string, stripParams: string[] = []): string {
   try {
     const parsed = new URL(url)
-    // Remove trailing slash from pathname, keep query params, drop hash
-    return parsed.origin + parsed.pathname.replace(/\/$/, '') + parsed.search
+    for (const param of stripParams) {
+      parsed.searchParams.delete(param)
+    }
+    const search = parsed.searchParams.toString()
+    return parsed.origin + parsed.pathname.replace(/\/$/, '') + (search ? '?' + search : '')
   } catch {
     return url
   }
@@ -86,12 +91,15 @@ function normalizeUrl(url: string): string {
  */
 async function updateOpenUrls(): Promise<void> {
   try {
+    const settings = await getSettings()
+    currentStripParams = settings.stripParams ?? ['ref']
+
     const tabs = await browser.tabs.query({})
     openUrls = new Set(
       tabs
         .map(tab => tab.url)
         .filter((url): url is string => !!url)
-        .map(normalizeUrl)
+        .map(url => normalizeUrl(url, currentStripParams))
     )
 
     // Notify all content scripts that tabs changed
@@ -143,6 +151,7 @@ browser.runtime.onMessage.addListener(
       return Promise.resolve({
         urls: Array.from(openUrls),
         currentTabId: sender.tab?.id ?? -1,
+        stripParams: currentStripParams,
       })
     }
     return undefined
