@@ -61,6 +61,9 @@ function normalizeUrl(url: string, stripParams: string[] = []): string {
     const parsed = new URL(url, window.location.href)
     for (const param of stripParams) {
       parsed.searchParams.delete(param)
+    }
+    const search = parsed.searchParams.toString()
+    return parsed.origin + parsed.pathname.replace(/\/$/, '') + (search ? '?' + search : '')
   } catch {
     return url
   }
@@ -94,6 +97,7 @@ async function highlightOpenLinks(): Promise<void> {
     const request: GetOpenUrlsRequest = { type: 'getOpenUrls' }
     const response: GetOpenUrlsResponse = await browser.runtime.sendMessage(request)
 
+    const stripParams = response.stripParams ?? ['ref']
     const openUrls = new Set(response.urls)
     const currentUrl = normalizeUrl(window.location.href, stripParams)
 
