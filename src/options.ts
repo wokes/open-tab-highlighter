@@ -45,7 +45,7 @@ function getSettingsFromUI(): ExtensionSettings {
 
   const stripParams = stripParamsTextarea.value
     .split('\n')
-    .map(s => s.trim().toLowerCase())
+    .map(s => s.trim())
     .filter(s => s.length > 0)
 
   return {
